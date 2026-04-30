@@ -16,7 +16,7 @@ func init() {
 
 		x <<= 1
 		if x >= 256 {
-			x ^= poly
+			x = Add(x, poly)
 		}
 	}
 }
@@ -33,6 +33,11 @@ func Log(x int) (int, error) {
 	}
 	x %= (n + 1)
 	return log_table[x], nil
+}
+
+// Add performs addition in GF(256) using bitwise XOR
+func Add(a, b int) int {
+	return a ^ b
 }
 
 // Mul multiplies two elements in GF(256) using the properties of logarithms
