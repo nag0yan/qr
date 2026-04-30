@@ -41,3 +41,53 @@ func TestPolyEqual(t *testing.T) {
 		}
 	}
 }
+
+func TestPolyDiv(t *testing.T) {
+	tests := []struct {
+		name    string
+		f, g    []int
+		wantR   []int
+		wantErr bool
+	}{
+		{
+			name:    "division by same poly",
+			f:       []int{1, 2, 3},
+			g:       []int{1, 2, 3},
+			wantR:   []int{0, 0},
+			wantErr: false,
+		},
+		{
+			name:    "division by higher degree poly",
+			f:       []int{1, 2},
+			g:       []int{1, 2, 3},
+			wantR:   []int{1, 2},
+			wantErr: false,
+		},
+		{
+			name:    "GF256 specific",
+			f:       []int{2, 3},
+			g:       []int{1, 1},
+			wantR:   []int{1},
+			wantErr: false,
+		},
+		{
+			name:    "division by zero poly",
+			f:       []int{1, 2, 3},
+			g:       []int{},
+			wantR:   nil,
+			wantErr: true,
+		},
+	}
+	for _, tt := range tests {
+		gotR, err := gf.PolyDiv(tt.f, tt.g)
+		if (err != nil) != tt.wantErr {
+			t.Errorf("PolyDiv(%v, %v) error = %v; wantErr %v", tt.f, tt.g, err, tt.wantErr)
+			continue
+		}
+		if !tt.wantErr {
+			if !gf.PolyEqual(gotR, tt.wantR) {
+				t.Errorf("PolyDiv(%v, %v) gotR = %v; wantR %v", tt.f, tt.g, gotR, tt.wantR)
+			}
+		}
+	}
+}
