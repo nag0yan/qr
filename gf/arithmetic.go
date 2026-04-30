@@ -16,11 +16,6 @@ func Log(x int) (int, error) {
 	return log_table[x], nil
 }
 
-// Add performs addition in GF(256) using bitwise XOR
-func Add(a, b int) int {
-	return a ^ b
-}
-
 // Mul multiplies two elements in GF(256) using the properties of logarithms
 func Mul(a, b int) int {
 	if a == 0 || b == 0 {

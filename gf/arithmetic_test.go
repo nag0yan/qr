@@ -65,27 +65,6 @@ func TestLogZero(t *testing.T) {
 	}
 }
 
-func TestAdd(t *testing.T) {
-	tests := []struct {
-		a, b int
-		want int
-	}{
-		{a: 0, b: 0, want: 0},
-		{a: 0, b: 1, want: 1},
-		{a: 1, b: 0, want: 1},
-		{a: 1, b: 1, want: 0},
-		{a: 2, b: 3, want: 1},
-		{a: 5, b: 10, want: 15},
-		{a: 255, b: 255, want: 0},
-	}
-
-	for _, tt := range tests {
-		if got := gf.Add(tt.a, tt.b); got != tt.want {
-			t.Errorf("Add(%d, %d) = %d; want %d", tt.a, tt.b, got, tt.want)
-		}
-	}
-}
-
 func TestMul(t *testing.T) {
 	tests := []struct {
 		a, b int

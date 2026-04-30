@@ -14,7 +14,7 @@ func init() {
 
 		x <<= 1
 		if x >= 256 {
-			x = Add(x, P)
+			x ^= P
 		}
 	}
 }
