@@ -98,3 +98,23 @@ func TestPolyDiv(t *testing.T) {
 		}
 	}
 }
+
+func TestGenPoly(t *testing.T) {
+	tests := []struct {
+		k    int
+		want []int
+	}{
+		{0, []int{1}},
+		{1, []int{1, 1}},
+		{2, []int{1, 3, 2}},
+		{3, []int{1, 7, 14, 8}},
+		{7, []int{1, 127, 122, 154, 164, 11, 68, 117}},
+		{10, []int{1, 216, 194, 159, 111, 199, 94, 95, 113, 157, 193}},
+	}
+
+	for _, tt := range tests {
+		if got := gf.GenPoly(tt.k); !gf.PolyEqual(got, tt.want) {
+			t.Errorf("GenPoly(%v) = %v; want %v", tt.k, got, tt.want)
+		}
+	}
+}

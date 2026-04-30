@@ -47,3 +47,12 @@ func PolyDiv(f, g []int) (r []int, err error) {
 	l := len(r) - (len(g) - 1)
 	return r[l:], nil
 }
+
+func GenPoly(k int) []int {
+	g := []int{1}
+
+	for i := 0; i < k; i++ {
+		g = PolyMul(g, []int{1, Exp(i)})
+	}
+	return g
+}
