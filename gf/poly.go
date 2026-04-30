@@ -2,22 +2,22 @@ package gf
 
 import "fmt"
 
-func PolyEqual(p, q []int) bool {
-	if len(p) != len(q) {
+func PolyEqual(f, g []int) bool {
+	if len(f) != len(g) {
 		return false
 	}
-	for i := range p {
-		if p[i] != q[i] {
+	for i := range f {
+		if f[i] != g[i] {
 			return false
 		}
 	}
 	return true
 }
 
-func PolyMul(p, q []int) []int {
-	r := make([]int, len(p)+len(q)-1)
-	for i, a := range p {
-		for j, b := range q {
+func PolyMul(f, g []int) []int {
+	r := make([]int, len(f)+len(g)-1)
+	for i, a := range f {
+		for j, b := range g {
 			r[i+j] ^= Mul(a, b)
 		}
 	}
