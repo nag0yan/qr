@@ -2,20 +2,6 @@ package gf
 
 import "fmt"
 
-// Exp returns the value of 2^i in GF(256)
-func Exp(i int) int {
-	return exp_table[i%N]
-}
-
-// Log returns the discrete logarithm of x to the base 2 in GF(256)
-func Log(x int) (int, error) {
-	if x == 0 {
-		return 0, fmt.Errorf("log(0) is undefined")
-	}
-	x %= (N + 1)
-	return log_table[x], nil
-}
-
 // Mul multiplies two elements in GF(256) using the properties of logarithms
 func Mul(a, b int) int {
 	if a == 0 || b == 0 {
