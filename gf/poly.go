@@ -31,14 +31,19 @@ func PolyDiv(f, g []int) (r []int, err error) {
 	}
 	r = make([]int, len(f))
 	copy(r, f)
-	for len(r) >= len(g) {
-		coef := r[0]
+
+	for i := 0; i < len(f)-len(g)+1; i++ {
+		coef := r[i]
 		if coef != 0 {
-			for i := range g {
-				r[i] ^= Mul(coef, g[i])
+			pivot, err := Div(coef, g[0])
+			if err != nil {
+				return nil, fmt.Errorf("division error: %v", err)
+			}
+			for j := 0; j < len(g); j++ {
+				r[i+j] ^= Mul(pivot, g[j])
 			}
 		}
-		r = r[1:]
 	}
-	return r, nil
+	l := len(r) - (len(g) - 1)
+	return r[l:], nil
 }

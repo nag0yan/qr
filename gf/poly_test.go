@@ -64,6 +64,13 @@ func TestPolyDiv(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name:    "division by one",
+			f:       []int{1, 2, 3},
+			g:       []int{1},
+			wantR:   []int{},
+			wantErr: false,
+		},
+		{
 			name:    "GF256 specific",
 			f:       []int{2, 3},
 			g:       []int{1, 1},
