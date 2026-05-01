@@ -1,5 +1,11 @@
 package qr
 
+import (
+	"fmt"
+
+	"github.com/nag0yan/qr/gf"
+)
+
 type BitBuffer struct {
 	buffer []byte
 	bitlen int
@@ -80,4 +86,41 @@ func GenMsg(data string, ecLevel ErrorCorrectionLevel) []byte {
 	}
 
 	return bb.Bytes()
+}
+
+func SplitMsgToBlocks(msg []byte) (dataBlocks [][]byte, parityBlocks [][]byte, err error) {
+	// For version 10 and Medium error correction level, we have 2 blocks of 53 data codewords and 2 blocks of 54 data codewords.
+	dataBlocks = make([][]byte, 4)
+	dataBlocks[0] = msg[:53]
+	dataBlocks[1] = msg[53 : 2*53]
+	dataBlocks[2] = msg[2*53 : 2*53+54]
+	dataBlocks[3] = msg[2*53+54 : 2*53+54+54]
+
+	parityBlocks = make([][]byte, 4)
+	for i := 0; i < 4; i++ {
+		intData := bytesArrayToIntArray(dataBlocks[i])
+		parity, err := gf.CalcParity(intData, 13)
+		if err != nil {
+			return nil, nil, fmt.Errorf("error calculating parity for block %d: %v", i, err)
+		}
+		parityBlocks[i] = intArrayToBytesArray(parity)
+	}
+
+	return dataBlocks, parityBlocks, nil
+}
+
+func bytesArrayToIntArray(data []byte) []int {
+	intData := make([]int, len(data))
+	for i := 0; i < len(data); i++ {
+		intData[i] = int(data[i])
+	}
+	return intData
+}
+
+func intArrayToBytesArray(data []int) []byte {
+	byteData := make([]byte, len(data))
+	for i := 0; i < len(data); i++ {
+		byteData[i] = byte(data[i])
+	}
+	return byteData
 }
