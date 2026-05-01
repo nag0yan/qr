@@ -32,3 +32,30 @@ func TestBitBuffer_WriteBits(t *testing.T) {
 		}
 	}
 }
+
+func TestGenMsg(t *testing.T) {
+	data := "123, Hello!"
+	ecLevel := qr.NewErrorCorrectionLevel(qr.Medium)
+	msg := qr.GenMsg(data, ecLevel)
+	if len(msg) != ecLevel.MsgLen() {
+		t.Errorf("GenMsg(%q, %v) = length %d; want %d", data, ecLevel, len(msg), ecLevel.MsgLen())
+	}
+	if msg[0] != 0x40 {
+		t.Errorf("GenMsg(%q, %v) = msg[0] = 0x%02x; want 0x40", data, ecLevel, msg[0])
+	}
+	if msg[1] != 0x00 {
+		t.Errorf("GenMsg(%q, %v) = msg[1] = 0x%02x; want 0x0b", data, ecLevel, msg[1])
+	}
+	if msg[2] != 0xb3 {
+		t.Errorf("GenMsg(%q, %v) = msg[2] = 0x%02x; want 0x0c", data, ecLevel, msg[2])
+	}
+	if msg[13] != 0x10 {
+		t.Errorf("GenMsg(%q, %v) = msg[13] = 0x%02x; want 0x10", data, ecLevel, msg[13])
+	}
+	if msg[14] != 0xec {
+		t.Errorf("GenMsg(%q, %v) = msg[14] = 0x%02x; want 0x1e", data, ecLevel, msg[14])
+	}
+	if msg[15] != 0x11 {
+		t.Errorf("GenMsg(%q, %v) = msg[15] = 0x%02x; want 0x11", data, ecLevel, msg[15])
+	}
+}
