@@ -114,29 +114,12 @@ func SplitMsgToBlocks(msg []byte, ecLevel ErrorCorrectionLevel) (dataBlocks [][]
 
 	parityBlocks = make([][]byte, len(ecLevel.DataBlockLens()))
 	for i := 0; i < len(ecLevel.DataBlockLens()); i++ {
-		intData := bytesArrayToIntArray(dataBlocks[i])
-		parity, err := gf.CalcParity(intData, ecLevel.ParityLen())
+		parity, err := gf.CalcParityBytes(dataBlocks[i], ecLevel.ParityLen())
 		if err != nil {
 			return nil, nil, fmt.Errorf("error calculating parity for block %d: %v", i, err)
 		}
-		parityBlocks[i] = intArrayToBytesArray(parity)
+		parityBlocks[i] = parity
 	}
 
 	return dataBlocks, parityBlocks, nil
-}
-
-func bytesArrayToIntArray(data []byte) []int {
-	intData := make([]int, len(data))
-	for i := 0; i < len(data); i++ {
-		intData[i] = int(data[i])
-	}
-	return intData
-}
-
-func intArrayToBytesArray(data []int) []byte {
-	byteData := make([]byte, len(data))
-	for i := 0; i < len(data); i++ {
-		byteData[i] = byte(data[i])
-	}
-	return byteData
 }

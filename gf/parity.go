@@ -18,3 +18,19 @@ func CalcParity(data []int, k int) ([]int, error) {
 	}
 	return r, nil
 }
+
+func CalcParityBytes(data []byte, k int) ([]byte, error) {
+	intData := make([]int, len(data))
+	for i, b := range data {
+		intData[i] = int(b)
+	}
+	parityInts, err := CalcParity(intData, k)
+	if err != nil {
+		return nil, err
+	}
+	parityBytes := make([]byte, len(parityInts))
+	for i, v := range parityInts {
+		parityBytes[i] = byte(v)
+	}
+	return parityBytes, nil
+}

@@ -87,3 +87,40 @@ func TestGenMsg(t *testing.T) {
 		t.Errorf("GenMsg(%q, %v) = msg[15] = 0x%02x; want 0x11", data, ecLevel, msg[15])
 	}
 }
+
+func TestSplitMsgToBlocks(t *testing.T) {
+	tests := []struct {
+		data    string
+		ecLevel qr.ErrorCorrectionLevel
+	}{
+		{data: "123, Hello!", ecLevel: qr.NewErrorCorrectionLevel(qr.Low)},
+		{data: "123, Hello!", ecLevel: qr.NewErrorCorrectionLevel(qr.Medium)},
+		{data: "123, Hello!", ecLevel: qr.NewErrorCorrectionLevel(qr.Quartile)},
+		{data: "123, Hello!", ecLevel: qr.NewErrorCorrectionLevel(qr.High)},
+	}
+	for _, tt := range tests {
+		data := tt.data
+		ecLevel := tt.ecLevel
+		msg := qr.GenMsg(data, ecLevel)
+		dataBlocks, parityBlocks, err := qr.SplitMsgToBlocks(msg, ecLevel)
+		if err != nil {
+			t.Fatalf("SplitMsgToBlocks(%v) returned error: %v", ecLevel, err)
+		}
+		if len(dataBlocks) != len(ecLevel.DataBlockLens()) {
+			t.Errorf("SplitMsgToBlocks(%v) = len(dataBlocks) = %d; want %d", ecLevel, len(dataBlocks), len(ecLevel.DataBlockLens()))
+		}
+		for i, block := range dataBlocks {
+			if len(block) != ecLevel.DataBlockLens()[i] {
+				t.Errorf("SplitMsgToBlocks(%v) = len(dataBlocks[%d]) = %d; want %d", ecLevel, i, len(block), ecLevel.DataBlockLens()[i])
+			}
+		}
+		if len(parityBlocks) != len(ecLevel.DataBlockLens()) {
+			t.Errorf("SplitMsgToBlocks(%v) = len(parityBlocks) = %d; want %d", ecLevel, len(parityBlocks), len(ecLevel.DataBlockLens()))
+		}
+		for i, block := range parityBlocks {
+			if len(block) != ecLevel.ParityLen() {
+				t.Errorf("SplitMsgToBlocks(%v) = len(parityBlocks[%d]) = %d; want %d", ecLevel, i, len(block), ecLevel.ParityLen())
+			}
+		}
+	}
+}
