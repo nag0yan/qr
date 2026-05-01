@@ -33,12 +33,40 @@ func TestBitBuffer_WriteBits(t *testing.T) {
 	}
 }
 
+func sum(a []int) int {
+	s := 0
+	for _, v := range a {
+		s += v
+	}
+	return s
+}
+
+func TestNewErrorCorrectionLevel(t *testing.T) {
+	tests := []struct {
+		level int
+	}{
+		{level: qr.Low},
+		{level: qr.Medium},
+		{level: qr.Quartile},
+		{level: qr.High},
+	}
+	for _, tt := range tests {
+		ecl := qr.NewErrorCorrectionLevel(tt.level)
+		msgLen := ecl.MsgLen()
+		dataBlockLens := ecl.DataBlockLens()
+		wantMsgLen := sum(dataBlockLens)
+		if msgLen != wantMsgLen {
+			t.Errorf("NewErrorCorrectionLevel(%d) = msgLen = %d; want %d", tt.level, msgLen, wantMsgLen)
+		}
+	}
+}
+
 func TestGenMsg(t *testing.T) {
 	data := "123, Hello!"
 	ecLevel := qr.NewErrorCorrectionLevel(qr.Medium)
 	msg := qr.GenMsg(data, ecLevel)
 	if len(msg) != ecLevel.MsgLen() {
-		t.Errorf("GenMsg(%q, %v) = length %d; want %d", data, ecLevel, len(msg), ecLevel.MsgLen())
+		t.Errorf("GenMsg(%q, %v) = len(msg) = %d; want %d", data, ecLevel, len(msg), ecLevel.MsgLen())
 	}
 	if msg[0] != 0x40 {
 		t.Errorf("GenMsg(%q, %v) = msg[0] = 0x%02x; want 0x40", data, ecLevel, msg[0])
